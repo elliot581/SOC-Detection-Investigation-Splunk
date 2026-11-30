@@ -35,13 +35,33 @@ The lab was designed to operate on a resource-constrained system with 8 GB RAM w
 | Windows IP | 192.168.56.1 |
 | Kali Linux IP | 192.168.56.3 |
 
+
 ## Project Architecture
 
-Kali Linux and local Windows security simulations generate security events on the Windows endpoint.
+```mermaid
+flowchart TD
+    subgraph HOST["Windows 11 Physical Host - 8 GB RAM"]
+        KALI["Kali Linux VM - 192.168.56.3"]
+        NET["VirtualBox Host-Only Network"]
+        WIN["Windows Endpoint - 192.168.56.1"]
+        KALI <--> NET
+        NET <--> WIN
+        WIN --> SEC["Windows Security Logs"]
+        WIN --> SYS["Sysmon Logs"]
+        SEC --> SPL["Splunk Enterprise"]
+        SYS --> SPL
+        SPL --> DET["5 Automated Detection Rules"]
+        SPL --> DASH["11-Panel SOC Dashboard"]
+        DET --> DASH
+    end
+    DASH --> SOC["SOC Analyst Investigation"]
+    SOC --> MITRE["MITRE ATT&CK Mapping"]
+    SOC --> REPORT["Incident Reporting and Response"]
+```
 
-Windows Security Auditing and Sysmon collect the telemetry, which is ingested directly into Splunk Enterprise.
+Splunk Enterprise collects Windows Security and Sysmon logs directly from the Windows 11 host without requiring additional virtual machines or a Universal Forwarder.
 
-Splunk performs log analysis, event correlation, automated detection and dashboard visualization.
+
 
 ## Detection Use Cases
 
