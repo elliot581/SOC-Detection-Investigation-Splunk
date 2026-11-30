@@ -1,0 +1,33 @@
+<Sysmon schemaversion="4.91">
+
+    <HashAlgorithms>SHA256</HashAlgorithms>
+
+    <EventFiltering>
+
+        <!-- Event ID 1: Process Creation -->
+        <ProcessCreate onmatch="exclude" />
+
+        <!-- Event ID 3: Network Connection -->
+        <RuleGroup name="Kali Network Monitoring" groupRelation="or">
+           <NetworkConnect onmatch="include">
+              <DestinationIp condition="is">192.168.56.3</DestinationIp>
+              <SourceIp condition="is">192.168.56.3</SourceIp>
+           </NetworkConnect>
+        </RuleGroup>
+
+        <!-- Event ID 11: File Creation -->
+        <FileCreate onmatch="include">
+            <TargetFilename condition="begin with">C:\SOC-Lab\</TargetFilename>
+        </FileCreate>
+
+        <!-- Event IDs 12, 13, 14: Registry Activity -->
+        <RegistryEvent onmatch="include">
+            <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+        </RegistryEvent>
+
+        <!-- Event ID 22: DNS Queries -->
+        <DnsQuery onmatch="exclude" />
+
+    </EventFiltering>
+
+</Sysmon>

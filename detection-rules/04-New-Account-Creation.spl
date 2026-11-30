@@ -1,0 +1,11 @@
+index=windows_security
+| rex field=_raw "<EventID[^>]*>(?<event_id>\d+)</EventID>"
+| search event_id=4720
+| rex field=_raw "<Data Name=['\"]SubjectUserName['\"]>(?<created_by>[^<]+)"
+| rex field=_raw "<Data Name=['\"]TargetUserName['\"]>(?<new_account>[^<]+)"
+| rex field=_raw "<Data Name=['\"]TargetDomainName['\"]>(?<account_domain>[^<]+)"
+| rex field=_raw "<Data Name=['\"]TargetSid['\"]>(?<account_sid>[^<]+)"
+| rex field=_raw "<Data Name=['\"]NewUacValue['\"]>(?<uac_value>[^<]+)"
+| eval detection="New Local User Account Created"
+| table _time host event_id created_by new_account account_domain account_sid uac_value detection
+| sort - _time

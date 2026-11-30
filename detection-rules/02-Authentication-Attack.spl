@@ -1,0 +1,12 @@
+index=windows_security
+| rex field=_raw "<EventID[^>]*>(?<event_id>\d+)</EventID>"
+| search event_id IN (4624,4625)
+| rex field=_raw "<Data Name=['\"]TargetUserName['\"]>(?<target_user>[^<]+)"
+| rex field=_raw "<Data Name=['\"]TargetDomainName['\"]>(?<target_domain>[^<]+)"
+| rex field=_raw "<Data Name=['\"]IpAddress['\"]>(?<src_ip>[^<]+)"
+| rex field=_raw "<Data Name=['\"]LogonType['\"]>(?<logon_type>[^<]+)"
+| sort 0 _time
+| streamstats time_window=5m count(eval(event_id=4625)) as failed_attempts by host target_domain target_user src_ip logon_type
+| where event_id=4624 AND failed_attempts>=5
+| eval detection="Successful login after repeated failures"
+| table _time host target_user src_ip logon_type failed_attempts detection

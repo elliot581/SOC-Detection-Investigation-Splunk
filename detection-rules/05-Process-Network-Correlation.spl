@@ -1,0 +1,34 @@
+index=sysmon
+| rex field=_raw "<EventID[^>]*>(?<event_id>\d+)</EventID>"
+| search event_id IN (1,3)
+| rex field=_raw "<Data Name=['\"]ProcessGuid['\"]>(?<process_guid>[^<]+)"
+| rex field=_raw "<Data Name=['\"]ProcessId['\"]>(?<process_id>[^<]+)"
+| rex field=_raw "<Data Name=['\"]Image['\"]>(?<process_image>[^<]+)"
+| rex field=_raw "<Data Name=['\"]CommandLine['\"]>(?<command_line>[^<]+)"
+| rex field=_raw "<Data Name=['\"]ParentImage['\"]>(?<parent_image>[^<]+)"
+| rex field=_raw "<Data Name=['\"]User['\"]>(?<process_user>[^<]+)"
+| rex field=_raw "<Data Name=['\"]SourceIp['\"]>(?<src_ip>[^<]+)"
+| rex field=_raw "<Data Name=['\"]DestinationIp['\"]>(?<dest_ip>[^<]+)"
+| rex field=_raw "<Data Name=['\"]DestinationPort['\"]>(?<dest_port>[^<]+)"
+| rex field=_raw "<Data Name=['\"]Initiated['\"]>(?<initiated>[^<]+)"
+| rex field=_raw "<Data Name=['\"]Protocol['\"]>(?<protocol>[^<]+)"
+| search process_image IN ("*powershell.exe","*pwsh.exe")
+| where event_id=1 OR (event_id=3 AND initiated="true" AND protocol="tcp")
+| stats values(event_id) as event_ids
+    dc(event_id) as event_types
+    values(process_id) as process_id
+    values(process_image) as process_image
+    values(process_user) as process_user
+    values(command_line) as command_line
+    values(parent_image) as parent_image
+    values(src_ip) as src_ip
+    values(dest_ip) as dest_ip
+    values(dest_port) as dest_port
+    min(_time) as first_seen
+    max(_time) as last_seen
+    by host process_guid
+| where event_types=2
+| where last_seen >= relative_time(now(),"-6m@m")
+| eval detection="PowerShell Outbound TCP Connection"
+| convert ctime(first_seen) ctime(last_seen)
+| table first_seen last_seen host process_guid process_id process_user event_ids process_image command_line parent_image src_ip dest_ip dest_port detection

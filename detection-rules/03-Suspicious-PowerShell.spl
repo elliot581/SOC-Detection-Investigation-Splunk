@@ -1,0 +1,19 @@
+index=sysmon
+| rex field=_raw "<EventID[^>]*>(?<event_id>\d+)</EventID>"
+| search event_id=1
+| rex field=_raw "<Data Name=['\"]Image['\"]>(?<process_image>[^<]+)"
+| rex field=_raw "<Data Name=['\"]CommandLine['\"]>(?<command_line>[^<]+)"
+| rex field=_raw "<Data Name=['\"]ParentImage['\"]>(?<parent_image>[^<]+)"
+| rex field=_raw "<Data Name=['\"]User['\"]>(?<process_user>[^<]+)"
+| rex field=_raw "<Data Name=['\"]ProcessId['\"]>(?<process_id>[^<]+)"
+| rex field=_raw "<Data Name=['\"]IntegrityLevel['\"]>(?<integrity_level>[^<]+)"
+| search process_image IN ("*powershell.exe","*pwsh.exe")
+| eval cmd=lower(command_line)
+| eval detection_reason=case(
+    match(cmd,"-(encodedcommand|enc|ec|e)\s+"),"Encoded PowerShell Command",
+    match(cmd,"-executionpolicy\s+bypass"),"Execution Policy Bypass",
+    match(cmd,"-windowstyle\s+hidden"),"Hidden PowerShell Window"
+)
+| where isnotnull(detection_reason)
+| table _time host process_user process_image process_id parent_image integrity_level detection_reason command_line
+| sort - _time

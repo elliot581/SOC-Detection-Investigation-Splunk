@@ -1,0 +1,12 @@
+index=windows_security
+| rex field=_raw "<EventID[^>]*>(?<event_id>\d+)</EventID>"
+| search event_id=5152
+| rex field=_raw "<Data Name=['\"]SourceAddress['\"]>(?<src_ip>[^<]+)"
+| rex field=_raw "<Data Name=['\"]DestAddress['\"]>(?<dest_ip>[^<]+)"
+| rex field=_raw "<Data Name=['\"]DestPort['\"]>(?<dest_port>[^<]+)"
+| rex field=_raw "<Data Name=['\"]Protocol['\"]>(?<protocol>[^<]+)"
+| search protocol=6
+| bin _time span=1m
+| stats count as blocked_packets dc(dest_port) as unique_ports values(dest_port) as scanned_ports by _time src_ip dest_ip
+| where unique_ports >= 5
+| sort - unique_ports
