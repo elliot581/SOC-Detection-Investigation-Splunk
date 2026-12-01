@@ -160,9 +160,6 @@ Splunk Enterprise collects Windows Security and Sysmon logs directly from the Wi
 - PowerShell execution policy bypass and hidden-window detection conditions were configured but not independently validated.
 - All simulated activities were authorized and did not represent actual system compromise.
 
-## Conclusion
-
-
 ## SOC Dashboard Showcase
 
 The SOC Security Monitoring Dashboard provides centralized visibility into Windows Security and Sysmon telemetry, automated threat detections, and historical investigation results.
@@ -198,6 +195,7 @@ The SOC Security Monitoring Dashboard provides centralized visibility into Windo
 
 All security simulations were conducted in an authorized and controlled home lab environment. Positive detection runs represent matching security behaviors, not confirmed malicious incidents.
 
+## Conclusion
 
 This project provided hands-on experience with the responsibilities of a SOC Level 1 analyst, including security monitoring, log analysis, detection engineering, alert triage, event correlation and incident reporting.
 
