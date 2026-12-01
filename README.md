@@ -11,7 +11,7 @@ The lab was designed to operate on a resource-constrained system with 8 GB RAM w
 
 ## Project Highlights
 
-- 146,740 security events collected at the final dashboard checkpoint
+- 150,478 security events collected at the final dashboard checkpoint
 - 5 automated security detection rules
 - 2 centralized log sources
 - 11-panel SOC monitoring dashboard
@@ -161,6 +161,43 @@ Splunk Enterprise collects Windows Security and Sysmon logs directly from the Wi
 - All simulated activities were authorized and did not represent actual system compromise.
 
 ## Conclusion
+
+
+## SOC Dashboard Showcase
+
+The SOC Security Monitoring Dashboard provides centralized visibility into Windows Security and Sysmon telemetry, automated threat detections, and historical investigation results.
+
+### Project Results
+
+| Metric | Result |
+|---|---:|
+| Total Security Events Collected | 150,478 |
+| Automated Detection Rules | 5 |
+| Integrated Log Sources | 2 |
+| SOC Dashboard Panels | 11 |
+| Positive Detection Runs | 6 |
+| Incident Investigation Reports | 4 |
+
+### Dashboard Overview
+
+![SOC Dashboard Overview](screenshots/Day-07-SOC-Dashboard/Day-07-01-SOC-Dashboard-Overview.png)
+
+> **Note:** The dashboard overview was captured when 146,740 security events had been collected. Continued log ingestion increased the total to 150,478 at the final recorded checkpoint.
+
+### Automated Detection Rules
+
+![Automated SOC Alerts](screenshots/Day-07-SOC-Dashboard/Day-07-03-Five-Automated-Alerts.png)
+
+## Project Documentation
+
+- [Final Consolidated SOC Project Report](SOC-Project-01-Consolidated-Report.pdf)
+- [Incident Investigation Reports](incident-reports/)
+- [SPL Detection Rules](detection-rules/)
+- [Sysmon and Splunk Configurations](configurations/)
+- [Practical Implementation Screenshots](screenshots/)
+
+All security simulations were conducted in an authorized and controlled home lab environment. Positive detection runs represent matching security behaviors, not confirmed malicious incidents.
+
 
 This project provided hands-on experience with the responsibilities of a SOC Level 1 analyst, including security monitoring, log analysis, detection engineering, alert triage, event correlation and incident reporting.
 
