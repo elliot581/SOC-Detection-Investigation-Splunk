@@ -62,7 +62,6 @@ flowchart TD
 Splunk Enterprise collects Windows Security and Sysmon logs directly from the Windows 11 host without requiring additional virtual machines or a Universal Forwarder.
 
 
-
 ## Detection Use Cases
 
 | Detection | Event IDs | MITRE ATT&CK |
